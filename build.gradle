@@ -1,0 +1,46 @@
+plugins {
+    id 'java'
+}
+
+group = 'me.jumanji144.jvmtp'
+version = '1.0.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_22
+    targetCompatibility = JavaVersion.VERSION_22
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs = ['src']
+        }
+    }
+}
+
+dependencies {
+    implementation fileTree(dir: 'lib', include: ['*.jar'])
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+jar {
+    archiveFileName.set('open-jvmtp.jar')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest {
+        attributes(
+            'Main-Class': 'me.jumanji144.jvmtp.PublicMain',
+            'Implementation-Title': 'Open-JVMTP',
+            'Implementation-Version': project.version
+        )
+    }
+    from('LICENSE')
+    from('src') {
+        into 'java-source'
+    }
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+}
